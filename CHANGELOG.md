@@ -8,6 +8,11 @@ Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Added
+
+- Code lens support for tasks/workflows without inputs ([#44](https://github.com/stjude-rust-labs/sprocket-vscode/pull/44)).
+- Added WDL 1.4 `validation` block support to the TextMate grammar ([#47](https://github.com/stjude-rust-labs/sprocket-vscode/pull/47)).
+
 ### Fixed
 
 - Fixed doc comment matching in the WDL TextMate grammar ([#43](https://github.com/stjude-rust-labs/sprocket-vscode/pull/43)).
