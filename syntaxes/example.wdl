@@ -7,7 +7,7 @@
 ## This is some **bold** and `code` text.
 ##
 
-version 1.2
+version 1.4
 
 #@ except: MissingMetas
 struct AStruct {
@@ -82,6 +82,10 @@ task a_task {
       AStruct? a_struct # This should not be higlighted, as it's not known within
                         # the TextMate language that it's a custom struct.
       Boolean in
+
+      validation {
+         in: "`in` must be true"
+      }
    }
 
    command <<<
@@ -101,6 +105,12 @@ task a_task {
       # This should not be higlighted, as it's not known within
       # the TextMate language that it's a custom struct.
       AStruct some_other_struct = AStruct {}
+
+      validation
+      # Here is a comment before the validation block.
+      {
+         some_other_boolean: "`some_other_boolean` must be true"
+      }
    }
 
    requirements
@@ -119,6 +129,10 @@ task a_task {
 task say_task {
    input {
       String greeting = "Hello"
+      validation {
+         greeting == "Hello": "invalid greeting",
+         name != "": "name must be non-empty"
+      }
       String name
    }
 
@@ -176,6 +190,10 @@ workflow hello {
                        # the TextMate language that it's a custom struct.
       Array[String] name_array = ["foo", "bar", "baz"]
       Boolean some_condition_task = false
+
+      validation {
+         some_condition_task: "`some_condition_task` must be true"
+      }
    }
 
    call a_task as something {}

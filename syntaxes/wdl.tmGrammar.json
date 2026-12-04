@@ -153,6 +153,9 @@
       "include": "#parameter_meta-block"
     },
     {
+      "include": "#validation-block"
+    },
+    {
       "include": "#atom"
     }
   ],
@@ -171,6 +174,27 @@
       "patterns": [
         {
           "include": "text.html.markdown"
+        }
+      ]
+    },
+    "validation-block": {
+      "comment": "`validation` blocks",
+      "name": "entity.validation-block.wdl",
+      "begin": "(?:\\s*)(validation)\\b",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.validation.wdl"
+        }
+      },
+      "end": "(?:\\s*)({)",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.bracket.curly.validation-start.wdl"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#atom"
         }
       ]
     },
@@ -451,7 +475,7 @@
         },
         {
           "name": "keyword.wdl",
-          "match": "\\b(after|alias|as|call|command|else|enum|env|false|hints|if|in|input|meta|null|object|output|parameter_meta|requirements|runtime|scatter|then|true|version)\\b\\s*(?!:)"
+          "match": "\\b(after|alias|as|call|command|else|enum|env|false|hints|if|in|input|meta|null|object|output|parameter_meta|requirements|runtime|scatter|then|true|validation|version)\\b\\s*(?!:)"
         },
         {
           "name": "entity.name.type.wdl",
