@@ -12,11 +12,15 @@ Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Code lens support for tasks/workflows without inputs ([#44](https://github.com/stjude-rust-labs/sprocket-vscode/pull/44)).
 - Added WDL 1.4 `validation` block support to the TextMate grammar ([#47](https://github.com/stjude-rust-labs/sprocket-vscode/pull/47)).
+- Added the WDL 1.4 import forms (`import * from`, `import { ... } from`, and symbolic module paths such as `import openwdl/csvkit`) and the `from` keyword to the TextMate grammar.
+- Added operator highlighting, including the WDL 1.4 postfix unwrap operator (`x!`), to the TextMate grammar.
 
 ### Fixed
 
 - Fixed doc comment matching in the WDL TextMate grammar ([#43](https://github.com/stjude-rust-labs/sprocket-vscode/pull/43)).
 - Fixed shell code highlighting in the WDL TextMate grammar ([#43](https://github.com/stjude-rust-labs/sprocket-vscode/pull/43)).
+- Fixed numeric literal highlighting in the WDL TextMate grammar for hex, `0o` octal, `0b` binary, exponent, and leading- or trailing-dot forms. A leading `-` is now an operator, not part of the literal.
+- Fixed reserved keywords used as keys or member names (for example, `meta { output: ... }` or `task.meta.import`) being highlighted as keywords or starting a section in the WDL TextMate grammar.
 
 ## 0.7.0 - 04-02-2026
 

@@ -20,7 +20,7 @@
     {
       "comment": "version",
       "name": "entity.version.wdl",
-      "match": "(version)\\s+(.*)",
+      "match": "(?<![.\\w])(version)(?!\\s*:)\\s+(.*)",
       "captures": {
         "1": {
           "name": "keyword.other.version.wdl"
@@ -31,17 +31,11 @@
       }
     },
     {
-      "comment": "imports",
-      "match": "(?<!\\.)\\b(import)\\b(?=\\s*(?:\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*'))",
-      "captures": {
-        "1": {
-          "name": "keyword.other.import.wdl"
-        }
-      }
+      "include": "#import-statement"
     },
     {
       "comment": "structs",
-      "begin": "(struct)\\s+([A-Za-z][A-Za-z0-9_]+)?",
+      "begin": "(?<![.\\w])(struct)(?!\\s*:)\\s+([A-Za-z][A-Za-z0-9_]+)?",
       "beginCaptures": {
         "1": {
           "name": "storage.type.struct.wdl"
@@ -65,7 +59,7 @@
     },
     {
       "comment": "enums",
-      "begin": "(enum)\\s+([A-Za-z][A-Za-z0-9_]+)?",
+      "begin": "(?<![.\\w])(enum)(?!\\s*:)\\s+([A-Za-z][A-Za-z0-9_]+)?",
       "beginCaptures": {
         "1": {
           "name": "storage.type.enum.wdl"
@@ -89,7 +83,7 @@
     },
     {
       "comment": "tasks",
-      "begin": "(task)\\s+([A-Za-z][A-Za-z0-9_]+)?",
+      "begin": "(?<![.\\w])(task)(?!\\s*:)\\s+([A-Za-z][A-Za-z0-9_]+)?",
       "beginCaptures": {
         "1": {
           "name": "storage.type.task.wdl"
@@ -113,7 +107,7 @@
     },
     {
       "comment": "workflows",
-      "begin": "(workflow)\\s+([A-Za-z][A-Za-z0-9_]+)",
+      "begin": "(?<![.\\w])(workflow)(?!\\s*:)\\s+([A-Za-z][A-Za-z0-9_]+)",
       "beginCaptures": {
         "1": {
           "name": "storage.type.workflow.wdl"
@@ -195,10 +189,86 @@
       "begin": "(?:\\s*)(?:#(?!#))",
       "while": "(?:^|\\G)(?:\\s*)(?:#(?!#))"
     },
+    "import-statement": {
+      "comment": "`import` statements in all three forms: `import <source> [as <alias>] (alias <Old> as <New>)*`, `import * from <source>`, and `import { <member> [as <Name>], ... } from <source>`. A source is a quoted string or a symbolic module path such as `openwdl/csvkit`. `import` is only highlighted when a source, `*`, or `{` follows it, so `import` used as a key (`meta { import: ... }`) or member name (`x.import`) is not highlighted.",
+      "name": "meta.import.wdl",
+      "begin": "(?<![.\\w])(import)\\b(?=\\s*(?:[\"'*{]|[A-Za-z]))",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.import.wdl"
+        }
+      },
+      "end": "(?=#)|$|^(?=\\s*(?:import|struct|enum|task|workflow)\\b)",
+      "patterns": [
+        {
+          "include": "#import-members"
+        },
+        {
+          "include": "#strings"
+        },
+        {
+          "comment": "symbolic module path after `import` or `from`",
+          "match": "(?:(?<=\\bimport)|(?<=\\bfrom))\\s+([A-Za-z][A-Za-z0-9_]*(?:/[A-Za-z][A-Za-z0-9_]*)*)\\b",
+          "captures": {
+            "1": {
+              "name": "string.unquoted.module-path.wdl"
+            }
+          }
+        },
+        {
+          "name": "keyword.other.from.wdl",
+          "match": "\\bfrom\\b"
+        },
+        {
+          "name": "constant.language.import-all.wdl",
+          "match": "\\*"
+        },
+        {
+          "include": "#keywords"
+        },
+        {
+          "include": "#identity"
+        }
+      ]
+    },
+    "import-members": {
+      "comment": "the braced member list of `import { ... } from <source>`, which may span lines",
+      "name": "meta.import.members.wdl",
+      "begin": "\\{",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.bracket.curly.import-start.wdl"
+        }
+      },
+      "end": "(\\})|^(?=\\s*(?:import|struct|enum|task|workflow)\\b)",
+      "endCaptures": {
+        "1": {
+          "name": "punctuation.bracket.curly.import-end.wdl"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#double-number-sign-comments"
+        },
+        {
+          "include": "#single-number-sign-comments"
+        },
+        {
+          "name": "punctuation.separator.comma.wdl",
+          "match": ","
+        },
+        {
+          "include": "#keywords"
+        },
+        {
+          "include": "#identity"
+        }
+      ]
+    },
     "validation-block": {
       "comment": "`validation` blocks",
       "name": "entity.validation-block.wdl",
-      "begin": "(?:\\s*)(validation)\\b",
+      "begin": "(?:\\s*)(?<![.\\w])(validation)\\b(?!\\s*:)",
       "beginCaptures": {
         "1": {
           "name": "keyword.other.validation.wdl"
@@ -219,7 +289,7 @@
     "input-block": {
       "comment": "`input` blocks",
       "name": "entity.input-block.wdl",
-      "begin": "(?:\\s*)(input)\\b",
+      "begin": "(?:\\s*)(?<![.\\w])(input)\\b(?!\\s*:)",
       "beginCaptures": {
         "1": {
           "name": "keyword.other.input.wdl"
@@ -300,7 +370,7 @@
     "output-block": {
       "comment": "`output` blocks",
       "name": "entity.output-block.wdl",
-      "begin": "(?:\\s*)(output)\\b",
+      "begin": "(?:\\s*)(?<![.\\w])(output)\\b(?!\\s*:)",
       "beginCaptures": {
         "1": {
           "name": "keyword.other.output.wdl"
@@ -321,7 +391,7 @@
     "requirements-block": {
       "comment": "`requirements` blocks",
       "name": "entity.requirements-block.wdl",
-      "begin": "(?:\\s*)(requirements)\\b",
+      "begin": "(?:\\s*)(?<![.\\w])(requirements)\\b(?!\\s*:)",
       "beginCaptures": {
         "1": {
           "name": "keyword.other.requirements.wdl"
@@ -342,7 +412,7 @@
     "hints-block": {
       "comment": "`hints` blocks",
       "name": "entity.hints-block.wdl",
-      "begin": "(?:\\s*)(hints)\\b",
+      "begin": "(?:\\s*)(?<![.\\w])(hints)\\b(?!\\s*:)",
       "beginCaptures": {
         "1": {
           "name": "keyword.other.hints.wdl"
@@ -363,7 +433,7 @@
     "runtime-block": {
       "comment": "`runtime` blocks",
       "name": "entity.runtime-block.wdl",
-      "begin": "(?:\\s*)(runtime)\\b",
+      "begin": "(?:\\s*)(?<![.\\w])(runtime)\\b(?!\\s*:)",
       "beginCaptures": {
         "1": {
           "name": "keyword.other.runtime.wdl"
@@ -384,7 +454,7 @@
     "meta-block": {
       "comment": "`meta` blocks",
       "name": "entity.meta-block.wdl",
-      "begin": "(?:\\s*)(meta)\\b",
+      "begin": "(?:\\s*)(?<![.\\w])(meta)\\b(?!\\s*:)",
       "beginCaptures": {
         "1": {
           "name": "keyword.other.meta.wdl"
@@ -405,7 +475,7 @@
     "parameter_meta-block": {
       "comment": "`parameter_meta` blocks",
       "name": "entity.parameter_meta-block.wdl",
-      "begin": "(?:\\s*)(parameter_meta)\\b",
+      "begin": "(?:\\s*)(?<![.\\w])(parameter_meta)\\b(?!\\s*:)",
       "beginCaptures": {
         "1": {
           "name": "keyword.other.parameter_meta.wdl"
@@ -476,41 +546,69 @@
       ]
     },
     "keywords": {
+      "comment": "Reserved keywords may be used as keys (`meta { from: ... }`, `object { import: 1 }`) and as member names (`task.meta.import`), so keywords followed by `:` or preceded by `.` are not highlighted.",
       "patterns": [
         {
           "name": "keyword.other.wdl",
-          "match": "\\b(version)\\b"
+          "match": "(?<!\\.)\\b(version)\\b(?!\\s*:)"
         },
         {
           "name": "storage.modifier.wdl",
-          "match": "\\b(alias|as|in|scatter)\\b"
+          "match": "(?<!\\.)\\b(alias|as|in|scatter)\\b(?!\\s*:)"
         },
         {
           "name": "keyword.control.wdl",
-          "match": "\\b(call|else|if|then)\\b"
+          "match": "(?<!\\.)\\b(call|else|if|then)\\b(?!\\s*:)"
         },
         {
           "name": "storage.type",
-          "match": "\\b(command|hints|inputs|meta|object|outputs|parameter_meta|requirements|runtime)\\b\\s*(?!:)"
+          "match": "(?<!\\.)\\b(command|hints|inputs|meta|object|outputs|parameter_meta|requirements|runtime)\\b(?!\\s*:)"
         },
         {
           "name": "constant.language.wdl",
           "match": "\\b(true|false|left|right|null)\\b"
         },
         {
+          "comment": "`input:` in WDL 1.0 and 1.1 call bodies (`call t { input: a = 1 }`), which is far more common than `input` used as a key",
+          "name": "keyword.other.input.wdl",
+          "match": "(?<!\\.)\\b(input)\\b(?=\\s*:)"
+        },
+        {
           "name": "keyword.wdl",
-          "match": "\\b(after|alias|as|call|command|else|enum|env|false|hints|if|in|input|meta|null|object|output|parameter_meta|requirements|runtime|scatter|then|true|validation|version)\\b\\s*(?!:)"
+          "match": "(?<!\\.)\\b(after|alias|as|call|command|else|enum|env|false|hints|if|in|input|meta|null|object|output|parameter_meta|requirements|runtime|scatter|then|true|validation|version)\\b(?!\\s*:)"
         },
         {
           "name": "entity.name.type.wdl",
-          "match": "\\b(Array|Boolean|Directory|File|Float|Int|Map|None|Object|Pair|String)\\b"
+          "match": "(?<!\\.)\\b(Array|Boolean|Directory|File|Float|Int|Map|None|Object|Pair|String)\\b(?!\\s*:)"
         }
       ]
     },
     "numeric": {
-      "comment": "a numeric",
+      "comment": "Int and Float literals: hex (`0xCAFE`), octal (`0o755` and legacy `0755`), binary (`0b1010`), decimal, and floats (`1e3`, `1.`, `1.25e-3`, `.5`). A leading `-` or `+` is a unary operator, not part of the literal, so `a-1` is `a - 1`.",
       "name": "constant.numeric.wdl",
-      "match": "-?(?:[0-9]+\\.[0-9]*(e|E)?|[0-9]+(e|E)?|[1-9][0-9]*|0[0-7]+|0[xX][0-9a-fA-F]|0)"
+      "match": "(?<![\\w.])(?:0[xX][0-9a-fA-F]+|0[oO][0-7]+|0[bB][01]+|[0-9]+\\.[0-9]*(?:[eE][+-]?[0-9]+)?|\\.[0-9]+(?:[eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+|[0-9]+)(?![\\w.])"
+    },
+    "operators": {
+      "patterns": [
+        {
+          "comment": "`!=` is always the inequality operator, so `x!=y` is `x != y`",
+          "name": "keyword.operator.comparison.wdl",
+          "match": "==|!=|<=|>=|<|>"
+        },
+        {
+          "comment": "the postfix unwrap operator (WDL 1.4): `x!`, `f(x)!`, `a[0]!`, `x!!`",
+          "name": "keyword.operator.unwrap.wdl",
+          "match": "(?<=[\\w)\\]])!+(?!=)"
+        },
+        {
+          "name": "keyword.operator.logical.wdl",
+          "match": "&&|\\|\\||!"
+        },
+        {
+          "name": "keyword.operator.arithmetic.wdl",
+          "match": "[-+*/%]"
+        }
+      ]
     },
     "identity": {
       "match": "\\b[A-Za-z][A-Za-z0-9_]*\\b",
@@ -584,6 +682,9 @@
         },
         {
           "include": "#identity"
+        },
+        {
+          "include": "#operators"
         }
       ]
     },
