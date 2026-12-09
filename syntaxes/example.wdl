@@ -15,11 +15,13 @@ import * from "csvkit.wdl"
 import { CsvSort as MySort, CsvSortStable, } from "csvkit.wdl"
 import openwdl/csvkit
 import openwdl/csvkit as csvkit alias A as B
+import * from openwdl/csvkit
 import { CsvSort } from openwdl/csvkit # A comment after an import.
 import {
    sort, # A comment within the member list.
    Bar as Baz,
-} from openwdl/widgets
+}
+from openwdl/widgets
 
 #@ except: MissingMetas
 struct AStruct {
@@ -132,10 +134,12 @@ task a_task {
 
       # The postfix `!` operator unwraps an optional value.
       Int unwrapped = an_integer! + 1
+      Int power = an_integer! ** 2
       Boolean is_not_two = an_integer! != 2
       Int negated = -an_integer!
       String? a_member = a_struct!.member
       String keyword_member = task.meta.import
+      String keyword_bool_member = task.meta.true
       Object keywords_as_keys = object { import: 1, from: 2 }
 
       validation

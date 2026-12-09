@@ -18,6 +18,9 @@
       "include": "#single-number-sign-comments"
     },
     {
+      "include": "#member-access"
+    },
+    {
       "comment": "version",
       "name": "entity.version.wdl",
       "match": "(?<![.\\w])(version)(?!\\s*:)\\s+(.*)",
@@ -35,7 +38,7 @@
     },
     {
       "comment": "structs",
-      "begin": "(?<![.\\w])(struct)(?!\\s*:)\\s+([A-Za-z][A-Za-z0-9_]+)?",
+      "begin": "(?<![.\\w])(struct)\\s+([A-Za-z][A-Za-z0-9_]*)",
       "beginCaptures": {
         "1": {
           "name": "storage.type.struct.wdl"
@@ -59,7 +62,7 @@
     },
     {
       "comment": "enums",
-      "begin": "(?<![.\\w])(enum)(?!\\s*:)\\s+([A-Za-z][A-Za-z0-9_]+)?",
+      "begin": "(?<![.\\w])(enum)\\s+([A-Za-z][A-Za-z0-9_]*)",
       "beginCaptures": {
         "1": {
           "name": "storage.type.enum.wdl"
@@ -83,7 +86,7 @@
     },
     {
       "comment": "tasks",
-      "begin": "(?<![.\\w])(task)(?!\\s*:)\\s+([A-Za-z][A-Za-z0-9_]+)?",
+      "begin": "(?<![.\\w])(task)\\s+([A-Za-z][A-Za-z0-9_]*)",
       "beginCaptures": {
         "1": {
           "name": "storage.type.task.wdl"
@@ -107,7 +110,7 @@
     },
     {
       "comment": "workflows",
-      "begin": "(?<![.\\w])(workflow)(?!\\s*:)\\s+([A-Za-z][A-Za-z0-9_]+)",
+      "begin": "(?<![.\\w])(workflow)\\s+([A-Za-z][A-Za-z0-9_]*)",
       "beginCaptures": {
         "1": {
           "name": "storage.type.workflow.wdl"
@@ -189,47 +192,117 @@
       "begin": "(?:\\s*)(?:#(?!#))",
       "while": "(?:^|\\G)(?:\\s*)(?:#(?!#))"
     },
+    "member-access": {
+      "comment": "Member access (`x.y`, `task.meta.import`, `obj . output`, `p.left`), matched before section and keyword rules so reserved keywords used as member names are never treated as keywords or section headers.",
+      "match": "(\\.)\\s*([A-Za-z][A-Za-z0-9_]*)\\b",
+      "captures": {
+        "2": {
+          "name": "variable.other.wdl"
+        }
+      }
+    },
     "import-statement": {
       "comment": "`import` statements in all three forms: `import <source> [as <alias>] (alias <Old> as <New>)*`, `import * from <source>`, and `import { <member> [as <Name>], ... } from <source>`. A source is a quoted string or a symbolic module path such as `openwdl/csvkit`. `import` is only highlighted when a source, `*`, or `{` follows it, so `import` used as a key (`meta { import: ... }`) or member name (`x.import`) is not highlighted.",
+      "patterns": [
+        {
+          "include": "#import-from-statement"
+        },
+        {
+          "include": "#import-quoted-statement"
+        },
+        {
+          "include": "#import-symbolic-statement"
+        }
+      ]
+    },
+    "import-from-statement": {
+      "comment": "Forms 2 and 3: `import * from <source>` and `import { ... } from <source>`, which may span multiple lines.",
       "name": "meta.import.wdl",
-      "begin": "(?<![.\\w])(import)\\b(?=\\s*(?:[\"'*{]|[A-Za-z]))",
+      "begin": "(?<![.\\w])(import)\\b(?=\\s*[*\\{])",
       "beginCaptures": {
         "1": {
           "name": "keyword.other.import.wdl"
         }
       },
-      "end": "(?=#)|$|^(?=\\s*(?:import|struct|enum|task|workflow)\\b)",
+      "end": "\\b(from)\\b(?:\\s*(?:(\"(?:[^\"\\\\]|\\\\.)*(?:\"|$))|('(?:[^'\\\\]|\\\\.)*(?:'|$))|(?!(?:import|struct|enum|task|workflow)\\b)([A-Za-z][A-Za-z0-9_]*(?:/[A-Za-z][A-Za-z0-9_]*)*)\\b))?|(?<![.\\w])(?=(?:import|struct|enum|task|workflow)\\b)",
+      "endCaptures": {
+        "1": {
+          "name": "keyword.other.from.wdl"
+        },
+        "2": {
+          "name": "string.quoted.double.wdl",
+          "patterns": [
+            {
+              "include": "#escaped-character"
+            }
+          ]
+        },
+        "3": {
+          "name": "string.quoted.single.wdl",
+          "patterns": [
+            {
+              "include": "#escaped-character"
+            }
+          ]
+        },
+        "4": {
+          "name": "string.unquoted.module-path.wdl"
+        }
+      },
       "patterns": [
+        {
+          "include": "#double-number-sign-comments"
+        },
+        {
+          "include": "#single-number-sign-comments"
+        },
         {
           "include": "#import-members"
         },
         {
-          "include": "#strings"
-        },
-        {
-          "comment": "symbolic module path after `import` or `from`",
-          "match": "(?:(?<=\\bimport)|(?<=\\bfrom))\\s+([A-Za-z][A-Za-z0-9_]*(?:/[A-Za-z][A-Za-z0-9_]*)*)\\b",
-          "captures": {
-            "1": {
-              "name": "string.unquoted.module-path.wdl"
-            }
-          }
-        },
-        {
-          "name": "keyword.other.from.wdl",
-          "match": "\\bfrom\\b"
-        },
-        {
           "name": "constant.language.import-all.wdl",
           "match": "\\*"
-        },
-        {
-          "include": "#keywords"
-        },
-        {
-          "include": "#identity"
         }
       ]
+    },
+    "import-quoted-statement": {
+      "comment": "Form 1 with a quoted URI: `import \"...\" [as <alias>] (alias <Old> as <New>)*`",
+      "name": "meta.import.wdl",
+      "match": "(?<![.\\w])(import)\\s*(?:(\"(?:[^\"\\\\]|\\\\.)*(?:\"|$))|('(?:[^'\\\\]|\\\\.)*(?:'|$)))",
+      "captures": {
+        "1": {
+          "name": "keyword.other.import.wdl"
+        },
+        "2": {
+          "name": "string.quoted.double.wdl",
+          "patterns": [
+            {
+              "include": "#escaped-character"
+            }
+          ]
+        },
+        "3": {
+          "name": "string.quoted.single.wdl",
+          "patterns": [
+            {
+              "include": "#escaped-character"
+            }
+          ]
+        }
+      }
+    },
+    "import-symbolic-statement": {
+      "comment": "Form 1 with a symbolic module path: `import openwdl/csvkit [as <alias>] (alias <Old> as <New>)*`",
+      "name": "meta.import.wdl",
+      "match": "(?<![.\\w])(import)\\s+(?!(?:import|struct|enum|task|workflow)\\b)([A-Za-z][A-Za-z0-9_]*(?:/[A-Za-z][A-Za-z0-9_]*)*)\\b",
+      "captures": {
+        "1": {
+          "name": "keyword.other.import.wdl"
+        },
+        "2": {
+          "name": "string.unquoted.module-path.wdl"
+        }
+      }
     },
     "import-members": {
       "comment": "the braced member list of `import { ... } from <source>`, which may span lines",
@@ -566,7 +639,7 @@
         },
         {
           "name": "constant.language.wdl",
-          "match": "\\b(true|false|left|right|null)\\b"
+          "match": "(?<!\\.)\\b(true|false|null)\\b"
         },
         {
           "comment": "`input:` in WDL 1.0 and 1.1 call bodies (`call t { input: a = 1 }`), which is far more common than `input` used as a key",
@@ -579,12 +652,16 @@
         },
         {
           "name": "entity.name.type.wdl",
-          "match": "(?<!\\.)\\b(Array|Boolean|Directory|File|Float|Int|Map|None|Object|Pair|String)\\b(?!\\s*:)"
+          "match": "(?<!\\.)\\b(None)\\b"
+        },
+        {
+          "name": "entity.name.type.wdl",
+          "match": "(?<!\\.)\\b(Array|Boolean|Directory|File|Float|Int|Map|Object|Pair|String)\\b(?!\\s*:)"
         }
       ]
     },
     "numeric": {
-      "comment": "Int and Float literals: hex (`0xCAFE`), octal (`0o755` and legacy `0755`), binary (`0b1010`), decimal, and floats (`1e3`, `1.`, `1.25e-3`, `.5`). A leading `-` or `+` is a unary operator, not part of the literal, so `a-1` is `a - 1`.",
+      "comment": "Int and Float literals: hex (`0xCAFE`), octal (`0o755`, plus legacy pre-1.4 `0755`), binary (`0b1010`), decimal, and floats (`1e3`, `1.`, `1.25e-3`, `.5`). A leading `-` or `+` is a unary operator, not part of the literal, so `a-1` is `a - 1`.",
       "name": "constant.numeric.wdl",
       "match": "(?<![\\w.])(?:0[xX][0-9a-fA-F]+|0[oO][0-7]+|0[bB][01]+|[0-9]+\\.[0-9]*(?:[eE][+-]?[0-9]+)?|\\.[0-9]+(?:[eE][+-]?[0-9]+)?|[0-9]+[eE][+-]?[0-9]+|[0-9]+)(?![\\w.])"
     },
@@ -606,7 +683,7 @@
         },
         {
           "name": "keyword.operator.arithmetic.wdl",
-          "match": "[-+*/%]"
+          "match": "\\*\\*|[-+*/%]"
         }
       ]
     },
@@ -676,6 +753,9 @@
         },
         {
           "include": "#strings"
+        },
+        {
+          "include": "#member-access"
         },
         {
           "include": "#keywords"
