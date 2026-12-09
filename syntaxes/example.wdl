@@ -9,6 +9,20 @@
 
 version 1.4
 
+import "csvkit.wdl" as csv
+import "csvkit.wdl" alias CsvConfig as CsvkitConfig
+import * from "csvkit.wdl"
+import { CsvSort as MySort, CsvSortStable, } from "csvkit.wdl"
+import openwdl/csvkit
+import openwdl/csvkit as csvkit alias A as B
+import * from openwdl/csvkit
+import { CsvSort } from openwdl/csvkit # A comment after an import.
+import {
+   sort, # A comment within the member list.
+   Bar as Baz,
+}
+from openwdl/widgets
+
 #@ except: MissingMetas
 struct AStruct {
    String? member
@@ -39,6 +53,13 @@ task a_task {
       a_false: false
       an_integer: 42
       a_float: -0.0e123
+      a_hex_integer: 0xCAFE
+      an_octal_integer: 0o755
+      a_binary_integer: 0b1010
+      an_exponent_float: 1e3
+      a_signed_exponent_float: 1.25e-3
+      a_trailing_dot_float: 1.
+      a_leading_dot_float: .5
       an_array: [true, -42, "hello, world"]
       an_object: {
          subkey_one: "a",
@@ -49,6 +70,11 @@ task a_task {
       an_undefined_value: null
       # The '2' at the end of this identifier shouldn't be highlighted as a numeric.
       a_name_with_foo2: false
+      # Reserved keywords used as keys shouldn't be highlighted as keywords.
+      import: "a keyword used as a key"
+      from: "a keyword used as a key"
+      version: "1.0.0"
+      output: "this should not start an `output` section"
    }
 
    parameter_meta
@@ -105,6 +131,16 @@ task a_task {
       # This should not be higlighted, as it's not known within
       # the TextMate language that it's a custom struct.
       AStruct some_other_struct = AStruct {}
+
+      # The postfix `!` operator unwraps an optional value.
+      Int unwrapped = an_integer! + 1
+      Int power = an_integer! ** 2
+      Boolean is_not_two = an_integer! != 2
+      Int negated = -an_integer!
+      String? a_member = a_struct!.member
+      String keyword_member = task.meta.import
+      String keyword_bool_member = task.meta.true
+      Object keywords_as_keys = object { import: 1, from: 2 }
 
       validation
       # Here is a comment before the validation block.
