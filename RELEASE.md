@@ -28,6 +28,10 @@ Publishing to the Visual Studio Marketplace uses GitHub Actions OpenID Connect
    - **Workflow**: `publish-marketplace.yml`
    - **Environment**: leave empty
 4. Click **Create**.
+5. Run the **Publish to Visual Studio Marketplace** workflow manually on `main`
+   within 48 hours (via **Actions → Run workflow**) to complete the first OIDC
+   token exchange and permanently activate the policy (existing versions are
+   safely skipped via `--skip-duplicate`).
 
 If you need to publish a VSIX manually without the workflow, run
 `pnpm exec vsce package --no-dependencies` and upload the generated `.vsix` file
