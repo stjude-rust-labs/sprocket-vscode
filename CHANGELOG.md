@@ -8,6 +8,8 @@ Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## 0.8.0 - 12-09-2026
+
 ### Added
 
 - Code lens support for tasks/workflows without inputs ([#44](https://github.com/stjude-rust-labs/sprocket-vscode/pull/44)).
