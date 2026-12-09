@@ -193,7 +193,7 @@
       "while": "(?:^|\\G)(?:\\s*)(?:#(?!#))"
     },
     "member-access": {
-      "comment": "Member access (`x.y`, `task.meta.import`, `obj . output`, `p.left`), matched before section and keyword rules so reserved keywords used as member names are never treated as keywords or section headers.",
+      "comment": "Member access (`x.y`, `task.meta.import`, `obj . output`, `p.left`), matched before section and keyword rules so reserved keywords used as member names are never treated as keywords.",
       "match": "(\\.)\\s*([A-Za-z][A-Za-z0-9_]*)\\b",
       "captures": {
         "2": {
