@@ -6,32 +6,39 @@
 Unreleased` section).
   - Commit the changes with the message: `release: bumps the version to vX.Y.Z`.
 - [ ] Tag this commit: `git tag vX.Y.Z && git push --tags`
-- [ ] Create a release in GitHub and copy over the contents of the `CHANGELOG.md`
-      there
-- [ ] Go to the Releases page in Github, create a Release for this tag, and
+- [ ] Go to the Releases page in GitHub, create a Release for this tag, and
       copy the notes from the `CHANGELOG.md` file.
-- [ ] Run `pnpm exec vsce package --no-dependencies` from the root directory to build the package.
-- [ ] Run `pnpm exec vsce publish --no-dependencies` from the root directory to publish the package.
-  - If your Personal Access Token (PAT) has expired, see the instructions below.
-- [ ] Ensure that the update successfully pushes to [the public download page].
+- [ ] Ensure that the [Visual Studio Marketplace publishing workflow] succeeds
+      and the new version appears on [the public download page].
 - [ ] Ensure that the [Open VSX publishing workflow] succeeds and the new version
       appears in the [Open VSX registry].
 
-## Creating a Personal Access Token (PAT)
+## Visual Studio Marketplace Trusted Publishing
 
-To publish to the VS Code Marketplace, you need a Personal Access Token from Azure
-DevOps:
+Publishing to the Visual Studio Marketplace uses GitHub Actions OpenID Connect
+(OIDC) Trusted Publishing (global Azure DevOps PATs were retired on December 1,
+2026). To configure or verify the one-time policy:
 
-1. Go to https://dev.azure.com and sign in with your Microsoft account.
-2. Click your profile image (top-right) and select **Personal access tokens**.
-3. Click **New Token** and configure:
-   - **Name**: anything descriptive (e.g., "vsce publish")
-   - **Organization**: select **All accessible organizations**
-   - **Expiration**: choose an expiration date
-   - **Scopes**: Custom defined → Show all scopes → **Marketplace** → check **Manage**
-4. Click **Create** and copy the token immediately (you won't see it again).
-5. Run `pnpm exec vsce login stjude-rust-labs` and paste the token when prompted.
+1. Sign in to the [Visual Studio Marketplace publisher management page].
+2. Open the `stjude-rust-labs` publisher and select **Trusted Publishing**.
+3. Expand **Create** and configure the policy:
+   - **Policy name**: e.g. `GitHub Release`
+   - **Repository owner**: `stjude-rust-labs`
+   - **Repository**: `sprocket-vscode`
+   - **Workflow**: `publish-marketplace.yml`
+   - **Environment**: leave empty
+4. Click **Create**.
+5. Run the **Publish to Visual Studio Marketplace** workflow manually on `main`
+   within 48 hours (via **Actions → Run workflow**) to complete the first OIDC
+   token exchange and permanently activate the policy (existing versions are
+   safely skipped via `--skip-duplicate`).
+
+If you need to publish a VSIX manually without the workflow, run
+`pnpm exec vsce package --no-dependencies` and upload the generated `.vsix` file
+from the [Visual Studio Marketplace publisher management page].
 
 [the public download page]: https://marketplace.visualstudio.com/items?itemName=stjude-rust-labs.sprocket-vscode
+[visual studio marketplace publishing workflow]: .github/workflows/publish-marketplace.yml
+[visual studio marketplace publisher management page]: https://marketplace.visualstudio.com/manage
 [open-vsx-publishing-workflow]: .github/workflows/publish-open-vsx.yml
 [open-vsx-registry]: https://open-vsx.org/extension/stjude-rust-labs/sprocket-vscode

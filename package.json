@@ -126,24 +126,24 @@
   "dependencies": {
     "@microsoft/vscode-file-downloader-api": "^1.0.1",
     "extract-zip": "^2.0.1",
-    "semver": "^7.8.5",
-    "tar": "^7.5.20",
-    "vscode-languageclient": "^10.1.0"
+    "semver": "^7.8.6",
+    "tar": "^7.5.24",
+    "vscode-languageclient": "^12.0.0"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",
-    "@types/node": "~20.19.37",
+    "@types/node": "~20.19.43",
     "@types/vscode": "^1.91.0",
-    "@typescript-eslint/eslint-plugin": "^8.64.0",
-    "@typescript-eslint/parser": "^8.64.0",
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
     "@vscode/test-cli": "^0.0.15",
-    "@vscode/test-electron": "^3.0.0",
-    "@vscode/vsce": "^3.9.2",
-    "esbuild": "^0.28.1",
-    "eslint": "^10.7.0",
-    "eslint-config-prettier": "^10.1.8",
-    "ovsx": "1.0.2",
-    "typescript": "^6.0.2"
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.2.0",
+    "ovsx": "1.4.0",
+    "typescript": "^6.0.3"
   },
-  "packageManager": "pnpm@11.13.1"
+  "packageManager": "pnpm@12.28.0"
 }
